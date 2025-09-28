@@ -89,21 +89,27 @@ class WPCH_Conversation_Manager {
 			'payload' => [],
 		];
 
-		$data   = wp_parse_args( $args, $defaults );
-			$table  = $wpdb->prefix . 'wpch_messages';
-			$created_at = current_time( 'mysql' );
-			$insert = $wpdb->insert(
-				$table,
-				[
-					'conversation_id' => (int) $conversation['id'],
-					'sender'          => sanitize_text_field( $data['sender'] ),
-					'message'         => wp_kses_post( $data['message'] ),
-					'payload'         => wp_json_encode( $data['payload'] ),
-					'created_at'      => $created_at,
-				],
-				[
-					'%d', '%s', '%s', '%s', '%s',
-				]
+		$data       = wp_parse_args( $args, $defaults );
+		$table      = $wpdb->prefix . 'wpch_messages';
+		$message_count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$table} WHERE conversation_id = %d",
+				(int) $conversation['id']
+			)
+		);
+		$created_at     = current_time( 'mysql' );
+		$insert     = $wpdb->insert(
+			$table,
+			[
+				'conversation_id' => (int) $conversation['id'],
+				'sender'          => sanitize_text_field( $data['sender'] ),
+				'message'         => wp_kses_post( $data['message'] ),
+				'payload'         => wp_json_encode( $data['payload'] ),
+				'created_at'      => $created_at,
+			],
+			[
+				'%d', '%s', '%s', '%s', '%s',
+			]
 			);
 
 		if ( false === $insert ) {
@@ -112,14 +118,23 @@ class WPCH_Conversation_Manager {
 
 		$this->touch_conversation( (int) $conversation['id'] );
 
-			return [
-				'id'         => (int) $wpdb->insert_id,
-				'status'     => 'stored',
-				'sender'     => sanitize_text_field( $data['sender'] ),
-				'message'    => wp_kses_post( $data['message'] ),
-				'created_at' => $created_at,
-				'payload'    => $data['payload'],
-			];
+		$message_record = [
+			'id'         => (int) $wpdb->insert_id,
+			'status'     => 'stored',
+			'sender'     => sanitize_text_field( $data['sender'] ),
+			'message'    => wp_kses_post( $data['message'] ),
+			'created_at' => $created_at,
+			'payload'    => $data['payload'],
+		];
+
+		if ( isset( $conversation['metadata'] ) && is_string( $conversation['metadata'] ) ) {
+			$decoded = json_decode( $conversation['metadata'], true );
+			$conversation['metadata'] = is_array( $decoded ) ? $decoded : [];
+		}
+
+		do_action( 'wpch_conversation_message_stored', $conversation, $message_record, 0 === $message_count );
+
+		return $message_record;
 	}
 
 	/**

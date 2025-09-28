@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Chatbot Handoff
  * Description:       Gateway-powered GPT chatbot for WordPress with seamless human handoff handled inside the dashboard.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Your Name
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'WPCH_PLUGIN_VERSION', '0.3.0' );
+define( 'WPCH_PLUGIN_VERSION', '0.4.0' );
 define( 'WPCH_PLUGIN_FILE', __FILE__ );
 define( 'WPCH_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPCH_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

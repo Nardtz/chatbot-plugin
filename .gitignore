@@ -1,0 +1,14 @@
+# Node / Expo artifacts
+mobile-app/node_modules/
+mobile-app/.expo/
+mobile-app/.expo-shared/
+mobile-app/dist/
+mobile-app/build/
+
+# macOS
+.DS_Store
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+expo-debug.log

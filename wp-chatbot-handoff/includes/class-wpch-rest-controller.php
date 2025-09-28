@@ -16,9 +16,13 @@ class WPCH_REST_Controller extends WP_REST_Controller {
 	/** @var WPCH_AI_Service */
 	private $ai_service;
 
-	public function __construct( WPCH_Conversation_Manager $conversation_manager, WPCH_AI_Service $ai_service ) {
+	/** @var WPCH_Device_Registry */
+	private $device_registry;
+
+	public function __construct( WPCH_Conversation_Manager $conversation_manager, WPCH_AI_Service $ai_service, WPCH_Device_Registry $device_registry ) {
 		$this->conversation_manager = $conversation_manager;
 		$this->ai_service           = $ai_service;
+		$this->device_registry      = $device_registry;
 		add_action( 'rest_api_init', [ $this, 'register_routes' ] );
 	}
 
@@ -67,6 +71,41 @@ class WPCH_REST_Controller extends WP_REST_Controller {
 						'message' => [ 'sanitize_callback' => 'wp_kses_post', 'required' => true ],
 					],
 					'callback'            => [ $this, 'post_message' ],
+				],
+			]
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/devices',
+			[
+				[
+					'methods'             => WP_REST_Server::CREATABLE,
+					'permission_callback' => '__return_true',
+					'args'                => [
+						'token'    => [
+							'required'          => true,
+							'sanitize_callback' => [ $this, 'sanitize_device_token' ],
+						],
+						'platform' => [
+							'sanitize_callback' => 'sanitize_text_field',
+						],
+						'label'    => [
+							'sanitize_callback' => 'sanitize_text_field',
+						],
+					],
+					'callback'            => [ $this, 'register_device' ],
+				],
+				[
+					'methods'             => WP_REST_Server::DELETABLE,
+					'permission_callback' => '__return_true',
+					'args'                => [
+						'token' => [
+							'required'          => true,
+							'sanitize_callback' => [ $this, 'sanitize_device_token' ],
+						],
+					],
+					'callback'            => [ $this, 'unregister_device' ],
 				],
 			]
 		);
@@ -157,6 +196,47 @@ class WPCH_REST_Controller extends WP_REST_Controller {
 		}
 
 		return rest_ensure_response( $result );
+	}
+
+	public function register_device( WP_REST_Request $request ) {
+		$token = $request->get_param( 'token' );
+
+		if ( '' === $token ) {
+			return $this->prepare_error_response( new WP_Error( 'wpch_invalid_token', __( 'A valid push token is required.', 'wp-chatbot-handoff' ) ) );
+		}
+
+		$result = $this->device_registry->register_token(
+			$token,
+			[
+				'platform' => $request->get_param( 'platform' ),
+				'label'    => $request->get_param( 'label' ),
+			]
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $this->prepare_error_response( $result );
+		}
+
+		return rest_ensure_response([
+			'device' => $result,
+		]);
+	}
+
+	public function unregister_device( WP_REST_Request $request ) {
+		$token  = $request->get_param( 'token' );
+		$result = $this->device_registry->remove_token( $token );
+
+		if ( is_wp_error( $result ) ) {
+			return $this->prepare_error_response( $result );
+		}
+
+		return rest_ensure_response([
+			'removed' => true,
+		]);
+	}
+
+	public function sanitize_device_token( $value ) {
+		return trim( sanitize_text_field( (string) $value ) );
 	}
 
 	private function prepare_error_response( WP_Error $error ) {

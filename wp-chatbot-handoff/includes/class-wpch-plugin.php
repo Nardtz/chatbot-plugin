@@ -30,6 +30,12 @@ class WPCH_Plugin {
 	/** @var WPCH_AI_Service */
 	private $ai_service;
 
+	/** @var WPCH_Device_Registry */
+	private $device_registry;
+
+	/** @var WPCH_Notifier */
+	private $notifier;
+
 	/**
 	 * Singleton bootstrap.
 	 */
@@ -53,13 +59,17 @@ class WPCH_Plugin {
 		require_once WPCH_PLUGIN_DIR . 'includes/class-wpch-assets.php';
 		require_once WPCH_PLUGIN_DIR . 'includes/class-wpch-conversation-manager.php';
 		require_once WPCH_PLUGIN_DIR . 'includes/class-wpch-ai-service.php';
+		require_once WPCH_PLUGIN_DIR . 'includes/class-wpch-device-registry.php';
+		require_once WPCH_PLUGIN_DIR . 'includes/class-wpch-notifier.php';
 	}
 
 	private function boot_components() {
 		$this->settings             = new WPCH_Settings();
 		$this->conversation_manager = new WPCH_Conversation_Manager();
+		$this->device_registry      = new WPCH_Device_Registry();
 		$this->ai_service           = new WPCH_AI_Service( $this->settings, $this->conversation_manager );
-		$this->rest_controller      = new WPCH_REST_Controller( $this->conversation_manager, $this->ai_service );
+		$this->notifier             = new WPCH_Notifier( $this->settings, $this->device_registry );
+		$this->rest_controller      = new WPCH_REST_Controller( $this->conversation_manager, $this->ai_service, $this->device_registry );
 		$this->assets               = new WPCH_Assets( $this->settings );
 	}
 
