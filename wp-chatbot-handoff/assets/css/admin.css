@@ -1,0 +1,201 @@
+.wpch-admin-app {
+	margin-top: 24px;
+	background: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 8px;
+	overflow: hidden;
+	min-height: 420px;
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	color: #1f2933;
+}
+
+.wpch-admin-layout {
+	display: flex;
+	min-height: 420px;
+}
+
+.wpch-admin-sidebar {
+	width: 260px;
+	border-right: 1px solid #e5e7eb;
+	padding: 18px 16px;
+	background: #f9fafb;
+	overflow-y: auto;
+}
+
+.wpch-admin-sidebar h2 {
+	margin-top: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.wpch-admin-convo-list {
+	list-style: none;
+	margin: 16px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.wpch-admin-convo-item {
+	padding: 10px 12px;
+	border-radius: 6px;
+	cursor: pointer;
+	background: #fff;
+	border: 1px solid transparent;
+	transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wpch-admin-convo-item:hover {
+	background: #f1f5f9;
+}
+
+.wpch-admin-convo-item.is-active {
+	border-color: #d91e18;
+	box-shadow: 0 0 0 2px rgba(217, 30, 24, 0.18);
+}
+
+.wpch-admin-convo-item strong {
+	display: block;
+	font-size: 14px;
+}
+
+.wpch-admin-convo-meta {
+	display: block;
+	font-size: 12px;
+	color: #64748b;
+}
+
+.wpch-admin-convo-time {
+	float: right;
+	font-size: 11px;
+	color: #94a3b8;
+}
+
+.wpch-admin-thread {
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+}
+
+.wpch-admin-thread-body {
+	flex: 1 1 auto;
+	padding: 18px 24px;
+	overflow-y: auto;
+	background: #f8fafc;
+	position: relative;
+}
+
+.wpch-admin-thread-body.is-loading::after {
+	content: 'Loading messages…';
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(248, 250, 252, 0.92);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #64748b;
+	font-size: 14px;
+	font-weight: 500;
+	backdrop-filter: blur(1px);
+}
+
+.wpch-admin-message {
+	margin-bottom: 16px;
+	max-width: 70%;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.wpch-admin-message.from-visitor {
+	margin-left: auto;
+	background: #d91e18;
+	color: #fff;
+}
+
+.wpch-admin-message.from-assistant {
+	border-left: 4px solid #d91e18;
+}
+
+.wpch-admin-message.from-visitor a {
+	color: #fff;
+	text-decoration: underline;
+}
+
+.wpch-admin-message-meta {
+	font-size: 12px;
+	margin-bottom: 6px;
+	display: flex;
+	justify-content: space-between;
+	color: rgba(15, 23, 42, 0.6);
+}
+
+.wpch-admin-message.from-visitor .wpch-admin-message-meta {
+	color: rgba(255, 255, 255, 0.8);
+}
+
+.wpch-admin-message-body {
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.wpch-admin-thread-empty,
+.wpch-admin-empty {
+	text-align: center;
+	padding: 40px 24px;
+	color: #94a3b8;
+	font-size: 15px;
+}
+
+.wpch-admin-reply {
+	border-top: 1px solid #e2e8f0;
+	padding: 16px 20px;
+	display: flex;
+	gap: 12px;
+	background: #fff;
+}
+
+.wpch-admin-reply textarea {
+	flex: 1 1 auto;
+	border-radius: 10px;
+	border: 1px solid #cbd5f5;
+	padding: 10px 12px;
+	font-size: 14px;
+	min-height: 80px;
+}
+
+.wpch-admin-reply button {
+	align-self: flex-end;
+	padding: 10px 18px;
+}
+
+.wpch-admin-loading {
+	padding: 48px 24px;
+	text-align: center;
+	color: #94a3b8;
+	font-size: 16px;
+}
+
+@media (max-width: 960px) {
+	.wpch-admin-layout {
+		flex-direction: column;
+	}
+
+	.wpch-admin-sidebar {
+		width: 100%;
+		border-right: none;
+		border-bottom: 1px solid #e5e7eb;
+		max-height: 220px;
+	}
+
+	.wpch-admin-message {
+		max-width: 100%;
+	}
+}
